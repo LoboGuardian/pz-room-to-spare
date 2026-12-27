@@ -21,4 +21,65 @@ check(Fill.level(0.75), "near", "amber starts")
 check(Fill.level(0.94), "near", "below red")
 check(Fill.level(Fill.ratio(19, 20)), "full", "red starts")
 
+-- Stand-ins for the game calls the client file makes.
+local onRefresh
+Events = { OnRefreshInventoryWindowContainers = {
+    Add = function(fn) onRefresh = fn end } }
+local function rgb(r, g, b)
+    return { getR = function() return r end, getG = function() return g end,
+        getB = function() return b end }
+end
+function getCore()
+    return {
+        getGoodHighlitedColor = function() return rgb(0, 1, 0) end,
+        getBadHighlitedColor = function() return rgb(1, 0, 0) end,
+    }
+end
+local mainInventory = {
+    getCapacityWeight = function() return 10 end,
+    getMaxWeight = function() return 20 end,
+}
+function getSpecificPlayer(_) -- the game takes a player number
+    return { getInventory = function() return mainInventory end }
+end
+dofile("mod/RoomToSpare/42/media/lua/client/RoomToSpare/fill_bars.lua")
+
+local rects, renders, weight = {}, 0, 10
+local button = {
+    width = 34, height = 34, capacity = 20,
+    inventory = { getCapacityWeight = function() return weight end },
+    render = function() renders = renders + 1 end,
+    drawRect = function(_, x, y, w, h, a, r, g, b)
+        rects[#rects + 1] = { w = w, r = r, g = g }
+    end,
+}
+local page = { player = 0, backpacks = { button } }
+
+onRefresh(page, "begin")
+button:render()
+check(#rects, 0, "no bar before the list is complete")
+onRefresh(page, "end")
+onRefresh(page, "end")
+renders = 0
+button:render()
+check(renders, 1, "original render runs once")
+check(#rects, 2, "one track and one fill after two refreshes")
+check(rects[2].w, 15, "half of a 30 px bar")
+check(rects[2].g, 1, "good color")
+
+rects, weight = {}, 19
+button:render()
+check(rects[2].r, 1, "weight is read at draw time")
+
+-- The game can leave another container's capacity on the main inventory.
+rects, button.inventory, button.capacity = {}, mainInventory, 1
+button:render()
+check(rects[2].w, 15, "main inventory uses the character's max weight")
+check(rects[2].g, 1, "half load is not red")
+
+rects, button.capacity = {}, nil
+button.inventory = { getCapacityWeight = function() return 1 end }
+button:render()
+check(#rects, 0, "no capacity, no bar")
+
 print("ok")
