@@ -1,0 +1,10 @@
+name=Room to Spare
+id=RoomToSpare
+author=LoboGuardian
+description=See how full your containers and carried bags are.
+poster=poster.png
+icon=icon.png
+category=features
+versionMin=42.23.0
+modversion=0.0.1
+url=https://github.com/LoboGuardian/pz-room-to-spare
