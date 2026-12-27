@@ -17,5 +17,7 @@ description=[*]It only draws: items and saves are not changed.
 description=[*]Made for Build 42 single-player. Multiplayer is untested.
 description=[*]Using other inventory mods? If bars look doubled or missing, disable one at a time and tell us which pair clashes.
 description=[/list]
+description=
+description=Source code and bug reports: https://github.com/LoboGuardian/pz-room-to-spare
 tags=Build 42;Interface;QoL
 visibility=unlisted
