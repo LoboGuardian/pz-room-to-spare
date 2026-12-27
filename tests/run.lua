@@ -82,4 +82,62 @@ button.inventory = { getCapacityWeight = function() return 1 end }
 button:render()
 check(#rects, 0, "no capacity, no bar")
 
+-- Bars on carried bags in the item list.
+package.preload["ISUI/ISInventoryItem"] = function() end
+local icons = 0
+ISInventoryItem = { renderItemIcon = function() icons = icons + 1 end }
+function instanceof(item, class) return item.class == class end
+dofile("mod/RoomToSpare/42/media/lua/client/RoomToSpare/bag_bars.lua")
+
+local carried = true
+local bag = {
+    class = "InventoryContainer",
+    getContainer = function()
+        return { isInCharacterInventory = function() return carried end }
+    end,
+    getInventory = function()
+        return {
+            getCapacityWeight = function() return 6 end,
+            getEffectiveCapacity = function() return 12 end,
+        }
+    end,
+}
+local pane = {
+    Type = "ISInventoryPane", player = 0,
+    drawRect = function(_, x, y, w) rects[#rects + 1] = { y = y, w = w } end,
+}
+local function icon(target, item, w, h)
+    rects = {}
+    ISInventoryItem.renderItemIcon(target, item, 10, 20, 1, w, h)
+    return #rects
+end
+
+check(icon(pane, bag, 22, 22), 2, "carried bag gets a bar")
+check(icons, 1, "the game still draws the icon")
+check(rects[2].w, 11, "half of the icon width")
+check(rects[2].y, 39, "bar sits at the bottom of the icon")
+check(icon(pane, bag), 2, "icon view passes no size")
+check(rects[2].w, 16, "defaults to 32 px")
+carried = false
+check(icon(pane, bag, 22, 22), 0, "a stored bag shows nothing")
+carried = true
+check(icon(pane, { class = "Food" }, 22, 22), 0, "only bags")
+pane.Type = "ISContextMenu"
+check(icon(pane, bag, 22, 22), 0, "only inventory lists")
+
+
+-- A stack lists its first bag twice: once as the group header.
+pane.Type, pane.column2, pane.itemHgt = "ISInventoryPane", 80, 24
+local headerX = 80 - 22 - (24 - 22) / 2
+local function iconAt(x)
+    rects = {}
+    ISInventoryItem.renderItemIcon(pane, bag, x, 20, 1, 22, 22)
+    return #rects
+end
+pane.itemslist = { { items = { bag, bag, {} } } }
+check(iconAt(headerX), 0, "no bar on the header of several bags")
+check(iconAt(26), 2, "each bag under the header keeps its bar")
+pane.itemslist = { { items = { bag, bag } } }
+check(iconAt(headerX), 2, "a single bag keeps its bar")
+
 print("ok")
