@@ -1,4 +1,5 @@
 version=1
+id=3864391223
 title=Room to Spare
 description=[h1]See how full it is without clicking each one[/h1]
 description=Fill bars for your containers and the bags you carry. The inventory stays as it is.
@@ -16,5 +17,5 @@ description=[*]It only draws: items and saves are not changed.
 description=[*]Made for Build 42 single-player. Multiplayer is untested.
 description=[*]Using other inventory mods? If bars look doubled or missing, disable one at a time and tell us which pair clashes.
 description=[/list]
-tags=
+tags=Build 42;Interface;QoL
 visibility=unlisted

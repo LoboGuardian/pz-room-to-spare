@@ -42,6 +42,10 @@ Bars update as items move.
 
 ## Install
 
+Subscribe on the
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3864391223),
+or install it by hand:
+
 1. Copy the `mod/RoomToSpare` folder into `Zomboid/mods/` in your user
    folder (`~/Zomboid/mods/` on macOS and Linux).
 2. Restart the game and enable **Room to Spare** in the Mods menu.
